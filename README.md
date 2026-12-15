@@ -21,7 +21,3 @@ If you want your old login screen back, run this from the same folder:
 ```
 
 This removes navi-gate and puts back the login screen you had before.
-
-## License
-
-navi-gate is free software under the GPL, version 3 or later. See COPYING.
