@@ -1535,9 +1535,10 @@ set_theme(const char *name)
 	char path[512], buf[256], key[64], *lines[64], *eq;
 	FILE *f;
 	int n = 0, i;
+	int follow = !strcmp(name, "follow");
 
 	snprintf(path, sizeof(path), "%s/%s", THEMEDIR, name);
-	if (!valid_word(name, "-_", 40) || access(path, R_OK)) {
+	if (!follow && (!valid_word(name, "-_", 40) || access(path, R_OK))) {
 		fprintf(stderr, "navi-gate: there's no theme called %s. See navi-gate --themes.\n", name);
 		return 1;
 	}
@@ -1547,7 +1548,7 @@ set_theme(const char *name)
 			if ((eq = strchr(key, '=')))
 				*eq = '\0';
 			trim(key);
-			if (strcmp(key, "theme") && !is_color_key(key))
+			if (strcmp(key, "follow") && (follow || (strcmp(key, "theme") && !is_color_key(key))))
 				lines[n++] = strdup(buf);
 		}
 		fclose(f);
@@ -1562,7 +1563,12 @@ set_theme(const char *name)
 		fputs(lines[i], f);
 		free(lines[i]);
 	}
-	fprintf(f, "theme=%s\n", name);
+	if (follow) {
+		fclose(f);
+		puts("The login screen will follow your Navi theme again.");
+		return 0;
+	}
+	fprintf(f, "theme=%s\nfollow=no\n", name);
 	fclose(f);
 	printf("The login screen will use %s from now on.\n", name);
 	return 0;
@@ -1581,7 +1587,7 @@ main(int argc, char *argv[])
 		return list_themes();
 	if (argc > 1 && !strcmp(argv[1], "--theme")) {
 		if (argc != 3) {
-			fputs("usage: navi-gate --theme name\n", stderr);
+			fputs("usage: navi-gate --theme name|follow\n", stderr);
 			return 1;
 		}
 		return set_theme(argv[2]);
