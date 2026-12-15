@@ -1,0 +1,9 @@
+polkit.addRule(function(action, subject) {
+	if (subject.user != "greeter")
+		return polkit.Result.NOT_HANDLED;
+	var allowed = ["power-off", "reboot", "suspend", "hibernate"];
+	for (var i = 0; i < allowed.length; i++)
+		if (action.id.indexOf("org.freedesktop.login1." + allowed[i]) == 0)
+			return polkit.Result.YES;
+	return polkit.Result.NOT_HANDLED;
+});

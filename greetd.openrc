@@ -1,0 +1,13 @@
+#!/sbin/openrc-run
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+description="greetd login manager"
+supervisor=supervise-daemon
+command=/usr/bin/greetd
+
+depend() {
+	need localmount
+	after bootmisc consolefont modules netmount elogind
+	use elogind
+	provide display-manager
+}

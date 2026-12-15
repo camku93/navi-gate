@@ -1,0 +1,19 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+state=$(mktemp -d)
+export NAVI_GATE_STATE="$state"
+export HOME=/var/cache/navi-gate XAUTHORITY=/var/cache/navi-gate/.Xauthority
+
+if command -v startx >/dev/null 2>&1; then
+	startx /usr/bin/navi-gate --x11 -- -nolisten tcp -keeptty ${XDG_VTNR:+vt$XDG_VTNR} \
+		> "$HOME/x.log" 2>&1
+fi
+
+if [ -e "$state/done" ]; then
+	rm -rf "$state"
+	exit 0
+fi
+rm -rf "$state"
+/usr/bin/navi-gate && exit 0
+exec agreety --cmd "/bin/bash -l"

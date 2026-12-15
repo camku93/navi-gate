@@ -1,0 +1,6 @@
+#!/bin/sh
+# SPDX-License-Identifier: GPL-3.0-or-later
+
+cmd=$NAVI_GATE_EXEC
+unset NAVI_GATE_EXEC
+exec /bin/sh -c "exec $cmd"
